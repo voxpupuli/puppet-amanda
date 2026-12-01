@@ -35,6 +35,8 @@ class amanda::params {
       $shell                  = '/bin/sh'
       $group                  = 'backup'
       $groups                 = ['tape']
+      $xinetd_unsupported     = false
+      $generic_package        = undef
       $client_package         = 'amanda-client'
       $server_package         = 'amanda-server'
       $server_provides_client = false
