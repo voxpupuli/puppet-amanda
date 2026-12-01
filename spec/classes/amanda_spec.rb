@@ -3,23 +3,6 @@
 require 'spec_helper'
 
 describe 'amanda' do
-  let(:facts) do
-    {
-      networking: {
-        fqdn: 'amanda.example.test',
-        ip: '192.0.2.10',
-      },
-      os: {
-        architecture: 'x86_64',
-        family: 'RedHat',
-        name: 'RedHat',
-        release: {
-          major: '8',
-        },
-      },
-    }
-  end
-
   context 'with multiple configurations' do
     let(:pre_condition) do
       <<~PUPPET
@@ -41,12 +24,20 @@ describe 'amanda' do
       PUPPET
     end
 
-    it 'adds each DLE fragment to its matching configuration disklist' do
-      home_fragment = contain_concat__fragment('amanda::disklist/amanda.example.test//home@daily')
-      var_fragment = contain_concat__fragment('amanda::disklist/amanda.example.test//var@weekly')
+    supported_os = [{ 'operatingsystem' => 'RedHat', 'operatingsystemrelease' => ['8'] }]
+    on_supported_os(supported_os: supported_os).each do |os, os_facts|
+      context "on #{os}" do
+        let(:facts) { os_facts }
 
-      expect(exported_resources).to home_fragment.with(target: '/etc/amanda/daily/disklist')
-      expect(exported_resources).to var_fragment.with(target: '/etc/amanda/weekly/disklist')
+        it 'adds each DLE fragment to its matching configuration disklist' do
+          fqdn = os_facts['networking']['fqdn']
+          home_fragment = contain_concat__fragment("amanda::disklist/#{fqdn}//home@daily")
+          var_fragment = contain_concat__fragment("amanda::disklist/#{fqdn}//var@weekly")
+
+          expect(exported_resources).to home_fragment.with(target: '/etc/amanda/daily/disklist')
+          expect(exported_resources).to var_fragment.with(target: '/etc/amanda/weekly/disklist')
+        end
+      end
     end
   end
 end
