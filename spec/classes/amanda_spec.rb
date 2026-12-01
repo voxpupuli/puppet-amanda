@@ -24,6 +24,16 @@ describe 'amanda' do
       PUPPET
     end
 
+    let(:previous_storeconfigs) { Puppet[:storeconfigs] }
+
+    before do
+      previous_storeconfigs
+      Puppet[:storeconfigs] = true
+      allow(Puppet::Resource.indirection).to receive(:search).and_return([])
+    end
+
+    after { Puppet[:storeconfigs] = previous_storeconfigs }
+
     supported_os = [{ 'operatingsystem' => 'RedHat', 'operatingsystemrelease' => ['8'] }]
     on_supported_os(supported_os: supported_os).each do |os, os_facts|
       context "on #{os}" do
