@@ -7,7 +7,7 @@ describe 'amanda' do
     let(:pre_condition) do
       <<~PUPPET
         amanda::config { ['daily', 'weekly']:
-          configs_directory     => '/etc/amanda',
+          configs_directory     => '/srv/amanda',
           manage_configs_source => false,
           manage_dle            => true,
         }
@@ -44,8 +44,8 @@ describe 'amanda' do
           home_fragment = contain_concat__fragment("amanda::disklist/#{fqdn}//home@daily")
           var_fragment = contain_concat__fragment("amanda::disklist/#{fqdn}//var@weekly")
 
-          expect(exported_resources).to home_fragment.with(target: '/etc/amanda/daily/disklist')
-          expect(exported_resources).to var_fragment.with(target: '/etc/amanda/weekly/disklist')
+          expect(exported_resources).to home_fragment.with(target: '/srv/amanda/daily/disklist')
+          expect(exported_resources).to var_fragment.with(target: '/srv/amanda/weekly/disklist')
         end
       end
     end
