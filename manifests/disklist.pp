@@ -20,7 +20,7 @@ define amanda::disklist (
       target  => "${amanda::params::configs_directory}/${config}/disklist",
       order   => $order,
       content => "${facts['networking']['fqdn']} ${disk} ${diskdevice} ${dumptype} ${spindle} ${interface}\n",
-      tag     => 'amanda_dle',
+      tag     => ['amanda_dle', "amanda_dle_${config}"],
     }
   }
 }
